@@ -5,6 +5,8 @@ use crate::features::auth::handlers as auth;
 use crate::features::items::handlers as items;
 
 pub fn routes(route: &mut Router) {
+    route.redirect("/", "/items");
+
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth::show_login);
         route.post("/login", auth::login);
@@ -13,7 +15,6 @@ pub fn routes(route: &mut Router) {
     });
 
     route.middleware(Authenticate).group(|route| {
-        route.get("/", items::index);
         route.post("/logout", auth::logout);
 
         route.get("/items", items::index);
