@@ -1,0 +1,7 @@
+target/
+node_modules/
+.env
+.env.*
+storage/app/*.sqlite
+storage/app/*.sqlite-shm
+storage/app/*.sqlite-wal
