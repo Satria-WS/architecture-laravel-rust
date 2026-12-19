@@ -415,10 +415,10 @@ add mark[x] if done
   * **Verify:** Pastikan tabel `users`, `sessions`, dan `items` muncul di Neon Console.
 
 ### [PHASE 6] GitHub Actions CI + Vercel Container Deploy
-* **[ ] 6.1 — Create CI Quality Gate Workflow**
+* **[x] 6.1 — Create CI Quality Gate Workflow**
   * **Action:** Buat `.github/workflows/ci.yml` sesuai Section 7 (`frontend-check` dan `rust-check`).
   * **Verify:** Pastikan sintaks YAML valid dan tidak ada secret hard-coded.
-* **[ ] 6.2 — Create Neon Auto-Migration Workflow**
+* **[x] 6.2 — Create Neon Auto-Migration Workflow**
   * **Action:** Buat `.github/workflows/migrate-neon.yml` sesuai Section 7.
   * **Verify:** Pastikan `concurrency` aktif dan menggunakan `secrets.NEON_DATABASE_URL_DIRECT`.
 * **[ ] 6.3 — Configure GitHub Secrets & Branch Protection**

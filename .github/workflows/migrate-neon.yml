@@ -1,0 +1,44 @@
+name: Migrate Neon PostgreSQL
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: neon-migrate
+    cancel-in-progress: false
+
+jobs:
+    migrate:
+        name: Run Migrations (Direct URL)
+        runs-on: ubuntu-latest
+        environment: production
+        env:
+            APP_ENV: production
+            DB_CONNECTION: postgres
+            DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_DIRECT }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - name: Require Neon direct connection secret
+              run: |
+                  if [ -z "$DATABASE_URL" ]; then
+                    echo "::error::Set the NEON_DATABASE_URL_DIRECT secret before running this workflow."
+                    exit 1
+                  fi
+
+            - name: Build release binary
+              run: cargo build --release
+
+            - name: Migrate Neon
+              run: ./target/release/architecture-laravel-rust migrate --force
