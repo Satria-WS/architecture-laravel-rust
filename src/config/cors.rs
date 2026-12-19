@@ -6,10 +6,10 @@ use laravel::time::ToSpan;
 fn cors() -> Cors {
     Cors {
         paths: vec!["api/*".to_owned()],
-        methods: Allowed::Any,
-        origins: Allowed::Any,
+        methods: Allowed::only(["GET"]),
+        origins: Allowed::only([] as [&str; 0]),
         origin_patterns: Vec::new(),
-        headers: Allowed::Any,
+        headers: Allowed::only(["accept", "content-type"]),
         exposed_headers: Vec::new(),
         max_age: Some(0.seconds().into()),
         credentials: false,
