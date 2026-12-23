@@ -1,54 +1,54 @@
 # Laravel for Rust Application
 
-This is a full-stack Laravel for Rust application (`laravel-rust` 0.4, edition 2024, Rust 1.99+) with an Inertia v3 + React 19 + TypeScript + Tailwind v4 frontend. The backend uses PostgreSQL (`database-postgres` feature) with Redis and SQS features enabled, and `mimalloc` as the global allocator.
+Full-stack Laravel for Rust app (`laravel-rust` 0.4, edition 2024, Rust 1.99+) — an Auth + CRUD starter following "Bulletproof Feature-Based" architecture, with an Inertia v3 + React 19 + TypeScript + Tailwind v4 frontend (Vite Plus toolchain) and `mimalloc` as the global allocator. The library crate is named `app`; the binary is `architecture-laravel-rust`.
+
+## Database
+
+- Local dev defaults to **SQLite**: `DB_CONNECTION=sqlite`, `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal&synchronous=normal` (see `.env.example`). Session/cache/queue also default to `database` drivers — no Redis or queue worker needed locally.
+- Both `database-sqlite` and `database-postgres` features are compiled in; switching engines is a `.env` change only.
+- **CI tests run against Postgres 18** (`.github/workflows/ci.yml` overrides `DATABASE_URL=postgres://postgres:password@127.0.0.1:5432/laravel`), so migrations and tests must pass on both SQLite and Postgres. Keep migrations portable: no engine-specific raw SQL unless branched on `tx.driver()`, explicit casts for Postgres, prefer `insert_returning_id()`.
+- Production is Neon Postgres: `.github/workflows/migrate-neon.yml` (push to main / manual) builds a release binary and runs `migrate --force` using the `NEON_DATABASE_URL_DIRECT` secret. `Dockerfile.vercel` (Vercel container runtime) sets `DB_CONNECTION=postgres`.
 
 ## Project Layout
 
-- `src/lib.rs` — Library root; exposes `configure()` (ApplicationBuilder) and `create()` (Application), and re-exports `database/seeders/` via `#[path]`.
-- `src/main.rs` — Binary entry point; sets the mimalloc allocator and runs `app::configure().run()`.
-- `src/app.rs` — Application configuration (`Application::configure()`), migrations, schema, auth, routing, and middleware wiring.
-- `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
-- `src/http/handlers/` — Request handlers organized by resource.
-- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
-- `src/models/` — Database models and factories (e.g. `User` with `UserFactory`).
-- `src/config/` — Application configuration structs and sections (`cors.rs`, `database.rs`, `services.rs`).
-- `src/console/` — Console commands (`inspire.rs`) and scheduled tasks.
-- `src/events/` & `src/listeners/` — Application events and listeners.
-- `src/testing.rs` — Test application factory with testing env overrides (see Gotchas).
-- `database/migrations/` — Forward-only Rust migrations (wired via `laravel::db::migrations!` in `src/app.rs`).
-- `database/schema/` — Dumped schema snapshot (`laravel::db::schema!`).
-- `database/seeders/` — Seeders (`#[seeder(default, without_events)]`).
-- `resources/js/pages/` — Inertia React page components; `resources/js/app.tsx` is the entry.
-- `resources/views/app.html` — Inertia root HTML template; `resources/css/app.css` — Tailwind entry.
-- `tests/` — Feature and direct component tests (`#[laravel::test]`).
+- `src/lib.rs` — library root; exposes `configure()` (ApplicationBuilder) and `create()` (Application), re-exports `database/seeders/` via `#[path]`.
+- `src/main.rs` — binary entry point; sets the mimalloc allocator and runs `app::configure().run()`.
+- `src/app.rs` — application wiring: migrations, schema, auth, routing, middleware, health endpoint `/up`.
+- `src/features/<domain>/` — **domain code lives here** (`auth`, `items`): `handlers.rs`, `requests.rs`, `models.rs`, `policies.rs`, `queries.rs`. Routes in `src/routes/` are thin and only reference feature handlers; `src/http/handlers/` holds non-domain handlers (`welcome.rs`).
+- `src/models/` — shared models + factories (`User` with `UserFactory`); domain models live inside their feature.
+- `src/http/middleware/` — `HandleInertiaRequests` (shares `auth.user`, `name`, `status`) and `example_middleware`.
+- `src/config/` — config sections (`cors.rs` — currently GET-only on `api/*` with no origins allowed, `database.rs`, `services.rs`).
+- `src/console/` — commands (`inspire`) + hourly schedule; `src/events/`, `src/listeners/` — example event wiring.
+- `src/testing.rs` — test application factory (see Gotchas).
+- `database/migrations/` — forward-only Rust migrations, registered in `src/app.rs` (not auto-discovered); `database/schema/` — schema snapshot dir (currently empty); `database/seeders/` — `#[seeder(default, without_events)]`.
+- `resources/js/features/<domain>/` — frontend domain code (components, hooks, api, types); `resources/js/pages/` — thin Inertia page components; `resources/js/components/{ui,layouts,errors}`, `lib/utils.ts` (`cn`), `types/shared-props.ts`. `resources/js/app.tsx` is the entry.
+- `resources/views/app.html` — Inertia root template; `resources/css/app.css` — Tailwind entry + design tokens.
 
 ## Commands
 
-- Run tests: `cargo test` (filter by name, e.g. `cargo test posts`)
-- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
-- Lint Rust: `cargo clippy --all-targets` (CI uses `-- -D warnings`)
-- Format Rust: `cargo fmt` (CI runs `cargo fmt --check`)
-- Develop: `npm run dev` — runs three processes concurrently via nodemon: the server (`cargo run`, auto-restarts on `src`, migrations, schema, Cargo files, `.env`), a queue worker (`cargo run --quiet -- queue:work`), and Vite (`vp dev`)
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix` (vite-plus; CI runs both check and build)
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR; run the SSR bundle with `npm run ssr`)
+- Run tests: `cargo test` (filter by name, e.g. `cargo test items`)
+- Run app commands: `cargo run -- <command>` (e.g. `cargo run -- migrate`, `cargo run -- route:list`). The `laravel` CLI is a separate tool and is **not installed** on this machine; if it is, `laravel <command>` also works.
+- Lint Rust: `cargo clippy --all-targets -- -D warnings` (CI); format: `cargo fmt` (CI runs `cargo fmt --check`)
+- Develop: `npm run dev` — three processes via nodemon + concurrently: the server (`cargo run`, auto-restarts on `src`, migrations, schema, Cargo files, `.env`), a queue worker (`cargo run --quiet -- queue:work`), and Vite (`vp dev`)
+- Frontend: `npm run types:check` (tsc), `npm run check` / `check:fix` (vite-plus lint + format), `npm run build` / `build:ssr` / `ssr`
+- CI gates: rust job = fmt → clippy → test (Postgres service); frontend job = `npm ci` → types:check → check → build
 
 ## Conventions
 
-- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
-- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's factory and policy in the same file as the model, and group small sets of events or listeners together rather than splitting every type into its own file.
-- Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.
-- Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
-- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, `app.post`, etc.) with subsystem fakes (`queue::fake`, `mail::fake`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
-- Formatting is enforced: Rust uses `max_width = 120` (`rustfmt.toml`); the frontend uses 4-space indent, single quotes, and width 120 (configured in `vite.config.ts`, checked by `npm run check`).
+- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks — use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
+- Feature-based boundaries: new domain code goes in `src/features/<domain>/` (backend) and `resources/js/features/<domain>/` (frontend); keep routes and pages thin and domain-free. Match sibling files' patterns before adding code.
+- Handler pattern (see `src/features/items/handlers.rs`): `Authenticated<User>` extractor, `Valid<T>` typed input, `Query<T>` filters, `user.authorize(Policy::action, &model)`, `inertia::render` + `props!`, `inertia::flash`, `redirect!(index)`.
+- Policies deny cross-user access with `Access::deny_as_not_found()` — tests assert 404, not 403.
+- UI work follows `Design_plan.md` (single source of truth for the visual system, written in Indonesian): design tokens as CSS variables in `resources/css/app.css`, Tailwind + `clsx`/`tailwind-merge`, `sonner` toasts wired to Inertia flash props, `lucide-react` icons, one primary action per view. `Plan.md` is the implementation plan.
+- Formatting is enforced: Rust `max_width = 120` (`rustfmt.toml`); frontend uses 4-space indent, single quotes, width 120 (`vite.config.ts` fmt, checked by `npm run check`). TS path alias `@/*` → `resources/js/*`.
 
 ## Gotchas
 
-- Setup: copy `.env.example` to `.env` and set `APP_KEY`; the app expects PostgreSQL at `DATABASE_URL` (default `postgres://postgres@127.0.0.1/laravel`). Node must be `^22.18.0 || ^24.11.0 || >=26.0.0`.
-- Tests do not use `.env` as-is: `src/testing.rs` reads `.env.testing` or `.env`, then overrides envs (memory session/cache, `QUEUE_CONNECTION=sync`, `BROADCAST_CONNECTION=discard`, `BCRYPT_ROUNDS=4`, SSR off) and calls `refresh_database()`, so tests need a real (disposable) database but no Redis or queue worker.
+- Setup: copy `.env.example` to `.env` and set `APP_KEY`. Node must be `^22.18.0 || ^24.11.0 || >=26.0.0`. `.npmrc` sets `ignore-scripts=true`.
+- Tests do not use `.env` as-is: `src/testing.rs` reads `.env.testing` or `.env`, then overrides (memory session/cache/feature/workflow stores, `QUEUE_CONNECTION=sync`, `BROADCAST_CONNECTION=discard`, `BCRYPT_ROUNDS=4`, SSR off, OTEL disabled) and calls `refresh_database()`. Each test gets an isolated database copy that rolls back (locally: numbered `storage/app/database_N.sqlite` files). Tests need a real (disposable) database but no Redis or queue worker; keep `refresh_database()` enabled.
 - `build.rs` re-runs the build when `database/migrations` or `database/schema` change; migrations are registered in `src/app.rs` via `laravel::db::migrations!`, not auto-discovered.
-- The `laravel` CLI is a separate tool from the `laravel-rust` crate; if not installed, use `cargo run -- <command>`.
-- `.cargo/config.local.toml` is optional and gitignored; `.npmrc` sets `ignore-scripts=true`.
+- `.cargo/config.local.toml` is optional and gitignored (included from `.cargo/config.toml`).
+- `CLAUDE.md` just points to this file.
 
 ## Skills
 
