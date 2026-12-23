@@ -94,6 +94,7 @@ export function ItemList({ items, filters }: ItemListProps) {
                     aria-label="Filter by status"
                     value={status}
                     onChange={(event) => setStatus(event.target.value)}
+                    slotProps={{ select: { displayEmpty: true } }}
                     sx={{ width: { xs: '100%', sm: 192 } }}
                 >
                     <MenuItem value="">All statuses</MenuItem>

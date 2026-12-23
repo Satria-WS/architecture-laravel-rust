@@ -280,10 +280,10 @@ const themeOptions: ThemeOptions = {
                     },
                 },
                 sizeSmall: {
-                    padding: '4px 12px',
+                    padding: '6px 12px',
                 },
                 sizeMedium: {
-                    padding: '8px 16px',
+                    padding: '10px 24px',
                 },
                 sizeLarge: {
                     padding: '12px 24px',
@@ -337,6 +337,9 @@ const themeOptions: ThemeOptions = {
                     },
                     '&:hover .MuiOutlinedInput-notchedOutline': {
                         borderColor: '#CBD5E1',
+                    },
+                    '&.Mui-focused': {
+                        boxShadow: '0 0 0 3px #2563EB20',
                     },
                     '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
                         borderColor: '#2563EB',

@@ -1,11 +1,20 @@
 import { Link, useForm } from '@inertiajs/react';
 import Stack from '@mui/material/Stack';
+import { styled } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import type { FormEvent } from 'react';
 
 import { Button } from '../../../components/ui/button';
 import type { RegisterFormData } from '../types/auth.types';
+
+const AuthLink = styled(Link)(({ theme }) => ({
+    fontWeight: 500,
+    color: theme.palette.text.primary,
+    textDecoration: 'underline',
+    textUnderlineOffset: 4,
+    cursor: 'pointer',
+}));
 
 export function RegisterForm() {
     const form = useForm<RegisterFormData>({
@@ -79,10 +88,7 @@ export function RegisterForm() {
             </Button>
 
             <Typography variant="body2" color="text.secondary" align="center">
-                Already have an account?{' '}
-                <Link href="/login" style={{ cursor: 'pointer', fontWeight: 600, color: '#2563EB' }}>
-                    Sign in
-                </Link>
+                Already have an account? <AuthLink href="/login">Sign in</AuthLink>
             </Typography>
         </Stack>
     );

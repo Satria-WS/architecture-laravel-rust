@@ -5,33 +5,49 @@ import { useEffect, useState } from 'react';
 
 import type { FlashProps } from '../types/shared-props';
 
+interface ToastMessage {
+    text: string;
+    severity: 'success' | 'error';
+}
+
 export function FlashToasts() {
     const page = usePage();
     const flash = page.flash as FlashProps | undefined;
-    const [message, setMessage] = useState<{ text: string; severity: 'success' | 'error' } | null>(null);
+    const [queue, setQueue] = useState<ToastMessage[]>([]);
 
     useEffect(() => {
+        const next: ToastMessage[] = [];
+
         if (typeof flash?.success === 'string') {
-            setMessage({ text: flash.success, severity: 'success' });
-        } else if (typeof flash?.error === 'string') {
-            setMessage({ text: flash.error, severity: 'error' });
+            next.push({ text: flash.success, severity: 'success' });
+        }
+
+        if (typeof flash?.error === 'string') {
+            next.push({ text: flash.error, severity: 'error' });
+        }
+
+        if (next.length > 0) {
+            setQueue((current) => [...current, ...next]);
         }
     }, [flash?.success, flash?.error]);
 
+    const current = queue[0] ?? null;
+    const dismiss = () => setQueue((current) => current.slice(1));
+
     return (
         <Snackbar
-            open={Boolean(message)}
+            open={Boolean(current)}
             autoHideDuration={4000}
-            onClose={() => setMessage(null)}
+            onClose={dismiss}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         >
             <Alert
-                severity={message?.severity}
+                severity={current?.severity}
                 variant="filled"
-                onClose={() => setMessage(null)}
+                onClose={dismiss}
                 sx={{ width: '100%', borderRadius: 1 }}
             >
-                {message?.text}
+                {current?.text}
             </Alert>
         </Snackbar>
     );

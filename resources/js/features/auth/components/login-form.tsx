@@ -2,12 +2,21 @@ import { Link, useForm } from '@inertiajs/react';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Stack from '@mui/material/Stack';
+import { styled } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import type { FormEvent } from 'react';
 
 import { Button } from '../../../components/ui/button';
 import type { LoginFormData } from '../types/auth.types';
+
+const AuthLink = styled(Link)(({ theme }) => ({
+    fontWeight: 500,
+    color: theme.palette.text.primary,
+    textDecoration: 'underline',
+    textUnderlineOffset: 4,
+    cursor: 'pointer',
+}));
 
 export function LoginForm() {
     const form = useForm<LoginFormData>({
@@ -69,10 +78,7 @@ export function LoginForm() {
             </Button>
 
             <Typography variant="body2" color="text.secondary" align="center">
-                Don&apos;t have an account?{' '}
-                <Link href="/register" style={{ cursor: 'pointer', fontWeight: 600, color: '#2563EB' }}>
-                    Create one
-                </Link>
+                Don&apos;t have an account? <AuthLink href="/register">Create one</AuthLink>
             </Typography>
         </Stack>
     );
