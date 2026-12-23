@@ -1,5 +1,8 @@
 import { Link, router } from '@inertiajs/react';
-import { Pencil, Trash2 } from 'lucide-react';
+import DeleteOutlineOutlined from '@mui/icons-material/DeleteOutlineOutlined';
+import EditOutlined from '@mui/icons-material/EditOutlined';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 
 import { Badge } from '../../../components/ui/badge';
@@ -17,6 +20,8 @@ interface ItemCardProps {
 export function ItemCard({ item }: ItemCardProps) {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const badgeVariant =
+        item.status === 'active' || item.status === 'draft' || item.status === 'archived' ? item.status : 'neutral';
 
     function destroy() {
         setDeleting(true);
@@ -30,43 +35,71 @@ export function ItemCard({ item }: ItemCardProps) {
 
     return (
         <>
-            <Card className="flex flex-col gap-4 transition-shadow duration-150 hover:shadow-sm">
-                <div className="flex items-start justify-between gap-3">
-                    <h3 className="line-clamp-2 text-base font-semibold text-text-primary">{item.title}</h3>
-                    <Badge variant={item.status}>{formatStatus(item.status)}</Badge>
-                </div>
+            <Card
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 2,
+                    transition: 'transform 200ms ease, box-shadow 200ms ease',
+                    '&:hover': { transform: 'translateY(-2px)', boxShadow: 6 },
+                    '@media (prefers-reduced-motion: reduce)': {
+                        transition: 'none',
+                        '&:hover': { transform: 'none' },
+                    },
+                }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1.5 }}>
+                    <Typography variant="h5" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {item.title}
+                    </Typography>
+                    <Badge variant={badgeVariant}>{formatStatus(item.status ?? '')}</Badge>
+                </Box>
 
-                <p className="line-clamp-2 min-h-10 text-sm text-text-secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ minHeight: 40, overflow: 'hidden' }}>
                     {item.description || 'No description provided.'}
-                </p>
+                </Typography>
 
-                <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
-                    <span className="font-mono text-xs text-text-secondary tabular-nums">
+                <Box
+                    sx={{
+                        mt: 'auto',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 1.5,
+                        borderTop: 1,
+                        borderColor: 'divider',
+                        pt: 2,
+                    }}
+                >
+                    <Typography variant="caption" color="text.secondary">
                         {formatDate(item.updated_at)}
-                    </span>
+                    </Typography>
 
-                    <div className="flex items-center gap-1.5">
-                        <Link
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                        <Button
+                            component={Link}
                             href={itemEditUrl(item.id)}
                             aria-label={`Edit ${item.title}`}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
+                            variant="outline"
+                            size="small"
+                            sx={{ color: 'text.primary' }}
                         >
-                            <Pencil size={14} strokeWidth={1.75} />
+                            <EditOutlined sx={{ fontSize: 16 }} />
                             Edit
-                        </Link>
+                        </Button>
 
                         <Button
                             type="button"
                             variant="ghost"
                             aria-label={`Delete ${item.title}`}
-                            className="h-9 px-3 text-danger hover:bg-danger/10"
                             onClick={() => setConfirmOpen(true)}
+                            sx={{ color: 'error.main', '&:hover': { bgcolor: 'rgb(220 38 38 / 0.1)' } }}
                         >
-                            <Trash2 size={14} strokeWidth={1.75} />
+                            <DeleteOutlineOutlined sx={{ fontSize: 16 }} />
                             Delete
                         </Button>
-                    </div>
-                </div>
+                    </Box>
+                </Box>
             </Card>
 
             <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

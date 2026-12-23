@@ -1,4 +1,5 @@
 import { ErrorFallback } from '../components/errors/error-fallback';
+import Box from '@mui/material/Box';
 
 interface Props {
     error: {
@@ -9,8 +10,8 @@ interface Props {
 
 export default function Error({ error }: Props) {
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+        <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', px: 2, py: 5 }}>
             <ErrorFallback status={error.status} message={error.message} />
-        </div>
+        </Box>
     );
 }

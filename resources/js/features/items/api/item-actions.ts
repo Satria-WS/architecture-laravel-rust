@@ -24,6 +24,10 @@ export function itemEditUrl(itemId: number): string {
     return `/items/${itemId}/edit`;
 }
 
+export function itemUpdateUrl(itemId: number): string {
+    return `/items/${itemId}`;
+}
+
 export function itemDeleteUrl(itemId: number): string {
     return `/items/${itemId}`;
 }

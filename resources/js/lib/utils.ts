@@ -1,24 +1,3 @@
-type ClassValue = string | false | null | undefined | Record<string, boolean | null | undefined>;
-
-export function cn(...inputs: ClassValue[]): string {
-    return inputs
-        .flatMap((input) => {
-            if (typeof input === 'string') {
-                return input;
-            }
-
-            if (input && typeof input === 'object') {
-                return Object.entries(input)
-                    .filter(([, enabled]) => enabled)
-                    .map(([className]) => className);
-            }
-
-            return [];
-        })
-        .join(' ')
-        .trim();
-}
-
 export function formatDate(value: string): string {
     const date = new Date(value);
 

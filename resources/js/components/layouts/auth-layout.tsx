@@ -1,5 +1,8 @@
 import { Head } from '@inertiajs/react';
-import { Layers } from 'lucide-react';
+import LayersOutlined from '@mui/icons-material/LayersOutlined';
+import Avatar from '@mui/material/Avatar';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 
 import { FlashToasts } from '../flash-toasts';
@@ -17,23 +20,39 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
             <Head title={title} />
             <FlashToasts />
 
-            <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
-                <div className="mb-6 flex items-center gap-2.5 text-text-primary">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                        <Layers size={18} strokeWidth={1.75} />
-                    </span>
-                    <span className="text-base font-semibold tracking-tight">ItemFlow</span>
-                </div>
+            <Box
+                sx={{
+                    minHeight: '100vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    px: 2,
+                    py: 5,
+                }}
+            >
+                <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.primary' }}>
+                    <Avatar sx={{ width: 36, height: 36, bgcolor: 'primary.main', borderRadius: 2 }}>
+                        <LayersOutlined sx={{ fontSize: 18 }} />
+                    </Avatar>
+                    <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                        ItemFlow
+                    </Typography>
+                </Box>
 
-                <Card className="w-full max-w-md p-6 sm:p-8">
-                    <div className="mb-6 flex flex-col gap-1.5">
-                        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{title}</h1>
-                        {description ? <p className="text-sm text-text-secondary">{description}</p> : null}
-                    </div>
+                <Card sx={{ width: '100%', maxWidth: 448, p: { xs: 3, sm: 4 } }}>
+                    <Box sx={{ mb: 3, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                        <Typography variant="h2">{title}</Typography>
+                        {description ? (
+                            <Typography variant="body2" color="text.secondary">
+                                {description}
+                            </Typography>
+                        ) : null}
+                    </Box>
 
                     {children}
                 </Card>
-            </div>
+            </Box>
         </>
     );
 }

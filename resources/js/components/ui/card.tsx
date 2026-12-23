@@ -1,29 +1,31 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import MuiCard, { type CardProps as MuiCardProps } from '@mui/material/Card';
+import CardActions from '@mui/material/CardActions';
+import MuiCardContent from '@mui/material/CardContent';
+import Box from '@mui/material/Box';
+import { forwardRef } from 'react';
 
-import { cn } from '../../lib/utils';
-
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {}
+export interface CardProps extends MuiCardProps {}
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('rounded-xl border border-border bg-surface p-5 shadow-xs', className)} {...props} />
+    <MuiCard ref={ref} className={className} {...props} />
 ));
 
 Card.displayName = 'Card';
 
 export const CardHeader = forwardRef<HTMLDivElement, CardProps>(({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col gap-1', className)} {...props} />
+    <Box ref={ref} className={className} sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }} {...props} />
 ));
 
 CardHeader.displayName = 'CardHeader';
 
 export const CardContent = forwardRef<HTMLDivElement, CardProps>(({ className, ...props }, ref) => (
-    <div ref={ref} className={cn(className)} {...props} />
+    <MuiCardContent ref={ref} className={className} {...props} />
 ));
 
 CardContent.displayName = 'CardContent';
 
 export const CardFooter = forwardRef<HTMLDivElement, CardProps>(({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex items-center gap-3', className)} {...props} />
+    <CardActions ref={ref} className={className} sx={{ gap: 1.5 }} {...props} />
 ));
 
 CardFooter.displayName = 'CardFooter';

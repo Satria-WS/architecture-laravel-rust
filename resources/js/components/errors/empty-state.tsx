@@ -1,4 +1,8 @@
-import { Inbox } from 'lucide-react';
+import InboxOutlined from '@mui/icons-material/InboxOutlined';
+import Avatar from '@mui/material/Avatar';
+import Paper from '@mui/material/Paper';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 
 interface EmptyStateProps {
@@ -10,13 +14,28 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
     return (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface px-6 py-14 text-center">
-            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted text-text-secondary">
-                {icon ?? <Inbox size={22} strokeWidth={1.75} />}
-            </span>
-            <h2 className="text-base font-semibold text-text-primary">{title}</h2>
-            <p className="mt-1.5 max-w-sm text-sm text-text-secondary">{description}</p>
-            {action ? <div className="mt-5">{action}</div> : null}
-        </div>
+        <Paper
+            variant="outlined"
+            sx={{
+                borderStyle: 'dashed',
+                borderColor: 'divider',
+                borderRadius: 3,
+                px: 3,
+                py: 7,
+                textAlign: 'center',
+                boxShadow: 1,
+            }}
+        >
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+                <Avatar sx={{ bgcolor: 'muted.main', color: 'text.secondary', width: 48, height: 48 }}>
+                    {icon ?? <InboxOutlined />}
+                </Avatar>
+                <Typography variant="h6">{title}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 360 }}>
+                    {description}
+                </Typography>
+                {action ? <Box sx={{ mt: 0.5 }}>{action}</Box> : null}
+            </Box>
+        </Paper>
     );
 }

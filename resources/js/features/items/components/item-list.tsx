@@ -1,9 +1,19 @@
 import { Link } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, FileText, Plus, Search } from 'lucide-react';
+import ChevronLeftOutlined from '@mui/icons-material/ChevronLeftOutlined';
+import ChevronRightOutlined from '@mui/icons-material/ChevronRightOutlined';
+import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
+import AddOutlined from '@mui/icons-material/AddOutlined';
+import SearchOutlined from '@mui/icons-material/SearchOutlined';
+import Box from '@mui/material/Box';
+import Grid from '@mui/material/Grid';
+import InputAdornment from '@mui/material/InputAdornment';
+import MenuItem from '@mui/material/MenuItem';
+import Stack from '@mui/material/Stack';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 
 import { EmptyState } from '../../../components/errors/empty-state';
 import { Button } from '../../../components/ui/button';
-import { Input } from '../../../components/ui/input';
 import { ITEM_STATUSES } from '../api/item-actions';
 import { useItemFilters } from '../hooks/use-item-filters';
 import type { ItemFilters, ItemRecord, Paginator } from '../types/item.types';
@@ -19,57 +29,85 @@ export function ItemList({ items, filters }: ItemListProps) {
     const hasFilters = Boolean(search.trim() || status);
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-col gap-1">
-                    <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Items</h1>
-                    <p className="text-sm text-text-secondary">Manage and track everything you are working on.</p>
-                </div>
-
-                <Link
+        <Stack spacing={3}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: { sm: 'center' },
+                    justifyContent: 'space-between',
+                    gap: 2,
+                }}
+            >
+                <Box>
+                    <Typography variant="h2">Items</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Manage and track everything you are working on.
+                    </Typography>
+                </Box>
+                <Button
+                    component={Link}
                     href="/items/create"
-                    className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none sm:self-auto"
+                    startIcon={<AddOutlined />}
+                    sx={{ alignSelf: { xs: 'flex-start', sm: 'auto' } }}
                 >
-                    <Plus size={16} strokeWidth={1.75} />
                     New Item
-                </Link>
-            </div>
+                </Button>
+            </Box>
 
-            <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <Search
-                        size={16}
-                        strokeWidth={1.75}
-                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-secondary"
-                    />
-                    <Input
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: { sm: 'center' },
+                    gap: 1.5,
+                    p: 2,
+                    bgcolor: 'background.paper',
+                    border: 1,
+                    borderColor: 'divider',
+                    borderRadius: 3,
+                    boxShadow: 1,
+                }}
+            >
+                <Box sx={{ flex: 1 }}>
+                    <TextField
                         type="search"
                         aria-label="Search items"
                         placeholder="Search items..."
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        className="pl-9"
+                        fullWidth
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <SearchOutlined sx={{ fontSize: 18 }} />
+                                    </InputAdornment>
+                                ),
+                            },
+                        }}
                     />
-                </div>
+                </Box>
 
-                <select
+                <TextField
+                    select
                     aria-label="Filter by status"
                     value={status}
                     onChange={(event) => setStatus(event.target.value)}
-                    className="h-10 rounded-lg border border-border bg-surface px-3 text-sm text-text-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none sm:w-44"
+                    sx={{ width: { xs: '100%', sm: 192 } }}
                 >
-                    <option value="">All statuses</option>
+                    <MenuItem value="">All statuses</MenuItem>
                     {ITEM_STATUSES.map((option) => (
-                        <option key={option.value} value={option.value}>
+                        <MenuItem key={option.value} value={option.value}>
                             {option.label}
-                        </option>
+                        </MenuItem>
                     ))}
-                </select>
-            </div>
+                </TextField>
+            </Box>
 
             {items.data.length === 0 ? (
                 <EmptyState
-                    icon={<FileText size={22} strokeWidth={1.75} />}
+                    icon={<DescriptionOutlined />}
                     title={hasFilters ? 'No matching items' : 'No items yet'}
                     description={
                         hasFilters
@@ -82,72 +120,71 @@ export function ItemList({ items, filters }: ItemListProps) {
                                 Clear filters
                             </Button>
                         ) : (
-                            <Link
-                                href="/items/create"
-                                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
-                            >
-                                <Plus size={16} strokeWidth={1.75} />
+                            <Button component={Link} href="/items/create" startIcon={<AddOutlined />}>
                                 Create First Item
-                            </Link>
+                            </Button>
                         )
                     }
                 />
             ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <Grid container spacing={2}>
                     {items.data.map((item) => (
-                        <ItemCard key={item.id} item={item} />
+                        <Grid key={item.id} size={{ xs: 12, sm: 6, xl: 4 }}>
+                            <ItemCard item={item} />
+                        </Grid>
                     ))}
-                </div>
+                </Grid>
             )}
 
             {items.total > 0 ? (
-                <div className="flex flex-col gap-3 border-t border-border pt-4 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
-                    <span className="font-mono tabular-nums">
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: { xs: 'column', sm: 'row' },
+                        alignItems: { sm: 'center' },
+                        justifyContent: 'space-between',
+                        gap: 1.5,
+                        borderTop: 1,
+                        borderColor: 'divider',
+                        pt: 2,
+                    }}
+                >
+                    <Typography variant="caption" color="text.secondary">
                         Showing {items.from ?? 0}–{items.to ?? 0} of {items.total}{' '}
                         {items.total === 1 ? 'item' : 'items'}
-                    </span>
+                    </Typography>
 
-                    <div className="flex items-center gap-2">
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         {items.prev_page_url ? (
-                            <Link
-                                href={items.prev_page_url}
-                                preserveState
-                                preserveScroll
-                                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-surface-muted"
-                            >
-                                <ChevronLeft size={15} strokeWidth={1.75} />
+                            <Button component={Link} href={items.prev_page_url} variant="outline" size="small">
+                                <ChevronLeftOutlined sx={{ fontSize: 16 }} />
                                 Previous
-                            </Link>
+                            </Button>
                         ) : (
-                            <span className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium opacity-50">
-                                <ChevronLeft size={15} strokeWidth={1.75} />
+                            <Button variant="outline" size="small" disabled>
+                                <ChevronLeftOutlined sx={{ fontSize: 16 }} />
                                 Previous
-                            </span>
+                            </Button>
                         )}
 
-                        <span className="px-2 font-mono tabular-nums">
+                        <Typography variant="caption" color="text.secondary" sx={{ px: 1 }}>
                             Page {items.current_page} of {items.last_page}
-                        </span>
+                        </Typography>
 
                         {items.next_page_url ? (
-                            <Link
-                                href={items.next_page_url}
-                                preserveState
-                                preserveScroll
-                                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-surface-muted"
-                            >
+                            <Button component={Link} href={items.next_page_url} variant="outline" size="small">
                                 Next
-                                <ChevronRight size={15} strokeWidth={1.75} />
-                            </Link>
+                                <ChevronRightOutlined sx={{ fontSize: 16 }} />
+                            </Button>
                         ) : (
-                            <span className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium opacity-50">
+                            <Button variant="outline" size="small" disabled>
                                 Next
-                                <ChevronRight size={15} strokeWidth={1.75} />
-                            </span>
+                                <ChevronRightOutlined sx={{ fontSize: 16 }} />
+                            </Button>
                         )}
-                    </div>
-                </div>
+                    </Box>
+                </Box>
             ) : null}
-        </div>
+        </Stack>
     );
 }

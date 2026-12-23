@@ -1,6 +1,8 @@
-import { AlertTriangle } from 'lucide-react';
-
-import { cn } from '../../lib/utils';
+import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined';
+import Avatar from '@mui/material/Avatar';
+import Paper from '@mui/material/Paper';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 
 interface ErrorFallbackProps {
     status: number;
@@ -10,19 +12,40 @@ interface ErrorFallbackProps {
 
 export function ErrorFallback({ status, message, className }: ErrorFallbackProps) {
     return (
-        <main
-            className={cn(
-                'flex min-h-[280px] w-full max-w-lg flex-col items-center justify-center gap-4 rounded-xl border border-border bg-surface p-8 text-center shadow-sm',
-                className,
-            )}
+        <Paper
+            component="main"
+            variant="outlined"
+            className={className}
+            sx={{
+                minHeight: 280,
+                width: '100%',
+                maxWidth: 512,
+                borderRadius: 3,
+                p: 4,
+                boxShadow: 1,
+            }}
         >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 text-danger">
-                <AlertTriangle size={22} strokeWidth={1.75} />
-            </span>
-            <div className="flex flex-col gap-1.5">
-                <p className="font-mono text-xs font-medium text-text-secondary tabular-nums">Error {status}</p>
-                <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{message}</h1>
-            </div>
-        </main>
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 2,
+                    textAlign: 'center',
+                    height: '100%',
+                }}
+            >
+                <Avatar sx={{ bgcolor: 'error.main', color: 'error.contrastText', width: 48, height: 48 }}>
+                    <WarningAmberOutlined />
+                </Avatar>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+                    <Typography variant="caption" color="text.secondary">
+                        Error {status}
+                    </Typography>
+                    <Typography variant="h2">{message}</Typography>
+                </Box>
+            </Box>
+        </Paper>
     );
 }

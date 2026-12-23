@@ -161,11 +161,18 @@ function CardNoise({ id }: { id: string }) {
         <svg
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden
-            className="pointer-events-none absolute inset-0 z-10 overflow-hidden mix-blend-overlay"
+            style={{
+                pointerEvents: 'none',
+                position: 'absolute',
+                inset: 0,
+                zIndex: 10,
+                overflow: 'hidden',
+                mixBlendMode: 'overlay',
+                opacity: 0.75,
+            }}
             width="100%"
             height="100%"
             preserveAspectRatio="none"
-            style={{ opacity: 0.75 }}
         >
             <defs>
                 <filter id={id}>
@@ -189,14 +196,21 @@ export function RustArtwork() {
     const noise = `${id}-noise`;
 
     return (
-        <div className="absolute inset-0 bg-[#232321]">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_52%_46%,rgba(255,255,248,0.08)_0%,rgba(0,0,0,0.28)_100%)]" />
+        <div style={{ position: 'absolute', inset: 0, background: '#232321' }}>
+            <div
+                style={{
+                    pointerEvents: 'none',
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'radial-gradient(ellipse_at_52%_46%,rgba(255,255,248,0.08)_0%,rgba(0,0,0,0.28)_100%)',
+                }}
+            />
             <CardNoise id={noise} />
             <svg
                 aria-hidden
                 viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
                 preserveAspectRatio="xMidYMid meet"
-                className="absolute inset-0 size-full overflow-visible"
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }}
             >
                 <defs>
                     <Grain id={grain} amount={0.6} />
@@ -237,8 +251,12 @@ export function RustArtwork() {
                                     />
                                 </g>
                                 <g
-                                    style={delay}
-                                    className="origin-center scale-90 opacity-0 transition-[opacity,scale] duration-500 ease-out [transform-box:fill-box] group-hover:scale-110 group-hover:opacity-100 motion-reduce:transition-none"
+                                    style={{
+                                        ...delay,
+                                        transformBox: 'fill-box',
+                                        transformOrigin: 'center',
+                                        opacity: 0.35,
+                                    }}
                                 >
                                     <Cube
                                         x={x}
@@ -255,12 +273,11 @@ export function RustArtwork() {
                             key={index}
                             style={
                                 {
-                                    '--from-x': `${fromX}px`,
-                                    '--from-y': `${fromY}px`,
                                     transitionDelay: `${wave * SPREAD_MS}ms`,
+                                    transform: `translate(${fromX}px, ${fromY}px)`,
+                                    opacity: 0.35,
                                 } as CSSProperties
                             }
-                            className="translate-x-(--from-x) translate-y-(--from-y) opacity-0 transition-[translate,opacity] duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
                         >
                             <Cube x={x} y={y} side={7} fills={OXYGEN} />
                         </g>

@@ -1,6 +1,6 @@
 # Laravel for Rust Application
 
-Full-stack Laravel for Rust app (`laravel-rust` 0.4, edition 2024, Rust 1.99+) — an Auth + CRUD starter following "Bulletproof Feature-Based" architecture, with an Inertia v3 + React 19 + TypeScript + Tailwind v4 frontend (Vite Plus toolchain) and `mimalloc` as the global allocator. The library crate is named `app`; the binary is `architecture-laravel-rust`.
+Full-stack Laravel for Rust app (`laravel-rust` 0.4, edition 2024, Rust 1.99+) — an Auth + CRUD starter following "Bulletproof Feature-Based" architecture, with an Inertia v3 + React 19 + TypeScript + MUI v9 frontend (Vite Plus toolchain) and `mimalloc` as the global allocator. The library crate is named `app`; the binary is `architecture-laravel-rust`.
 
 ## Database
 
@@ -22,7 +22,7 @@ Full-stack Laravel for Rust app (`laravel-rust` 0.4, edition 2024, Rust 1.99+) �
 - `src/testing.rs` — test application factory (see Gotchas).
 - `database/migrations/` — forward-only Rust migrations, registered in `src/app.rs` (not auto-discovered); `database/schema/` — schema snapshot dir (currently empty); `database/seeders/` — `#[seeder(default, without_events)]`.
 - `resources/js/features/<domain>/` — frontend domain code (components, hooks, api, types); `resources/js/pages/` — thin Inertia page components; `resources/js/components/{ui,layouts,errors}`, `lib/utils.ts` (`cn`), `types/shared-props.ts`. `resources/js/app.tsx` is the entry.
-- `resources/views/app.html` — Inertia root template; `resources/css/app.css` — Tailwind entry + design tokens.
+- `resources/views/app.html` — Inertia root template; `resources/js/theme/theme.ts` — central MUI design tokens and component overrides.
 
 ## Commands
 
@@ -39,7 +39,7 @@ Full-stack Laravel for Rust app (`laravel-rust` 0.4, edition 2024, Rust 1.99+) �
 - Feature-based boundaries: new domain code goes in `src/features/<domain>/` (backend) and `resources/js/features/<domain>/` (frontend); keep routes and pages thin and domain-free. Match sibling files' patterns before adding code.
 - Handler pattern (see `src/features/items/handlers.rs`): `Authenticated<User>` extractor, `Valid<T>` typed input, `Query<T>` filters, `user.authorize(Policy::action, &model)`, `inertia::render` + `props!`, `inertia::flash`, `redirect!(index)`.
 - Policies deny cross-user access with `Access::deny_as_not_found()` — tests assert 404, not 403.
-- UI work follows `Design_plan.md` (single source of truth for the visual system, written in Indonesian): design tokens as CSS variables in `resources/css/app.css`, Tailwind + `clsx`/`tailwind-merge`, `sonner` toasts wired to Inertia flash props, `lucide-react` icons, one primary action per view. `Plan.md` is the implementation plan.
+- UI work follows `design-system/app-crud/MASTER.md` (single source of truth for the visual system): central MUI theme, Emotion styling, MUI Icons, and Snackbar/Alert flash feedback. `PLAN_MUI_MIGRATION.md` is the migration implementation plan.
 - Formatting is enforced: Rust `max_width = 120` (`rustfmt.toml`); frontend uses 4-space indent, single quotes, width 120 (`vite.config.ts` fmt, checked by `npm run check`). TS path alias `@/*` → `resources/js/*`.
 
 ## Gotchas
